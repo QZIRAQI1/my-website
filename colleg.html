@@ -1,0 +1,1606 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>طلبة كلية الإعلام</title>
+  <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@300;400;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <style>
+    /* === شاشة التحميل مع النجوم المتحركة (بدون شريط تقدم) === */
+    #loading-screen {
+      position: fixed;
+      inset: 0;
+      background: linear-gradient(135deg, #0a1a3a 0%, #0D254F 100%);
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      z-index: 9999;
+      overflow: hidden;
+      transition: opacity 1s ease, visibility 1s ease;
+    }
+    #loading-screen.hidden {
+      opacity: 0;
+      visibility: hidden;
+    }
+    /* النجوم المتحركة */
+    .stars {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+    }
+    .star {
+      position: absolute;
+      background: white;
+      border-radius: 50%;
+      animation: twinkle var(--duration, 3s) infinite ease-in-out;
+      opacity: var(--opacity, 0.7);
+    }
+    @keyframes twinkle {
+      0%, 100% { opacity: 0.2; }
+      50% { opacity: 1; }
+    }
+    .loading-icon {
+      font-size: 6rem;
+      color: #FFC452;
+      margin-bottom: 1.5rem;
+      animation: iconPulse 2s infinite, iconGlow 3s infinite alternate;
+      text-shadow: 0 0 20px rgba(255, 196, 82, 0.7);
+      position: relative;
+      z-index: 2;
+    }
+    .loading-text {
+      color: white;
+      font-size: 2.8rem;
+      font-weight: 700;
+      text-align: center;
+      font-family: 'Tajawal', sans-serif;
+      letter-spacing: 1.5px;
+      animation: textFadeIn 1.2s ease forwards 0.3s;
+      text-shadow: 0 2px 8px rgba(0,0,0,0.5);
+      position: relative;
+      z-index: 2;
+    }
+    .loading-subtext {
+      color: rgba(255, 255, 255, 0.85);
+      font-size: 1.3rem;
+      margin-top: 1rem;
+      font-weight: 300;
+      animation: textFadeIn 1.2s ease forwards 0.8s;
+      position: relative;
+      z-index: 2;
+    }
+    @keyframes iconPulse {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.15); }
+    }
+    @keyframes iconGlow {
+      0% { text-shadow: 0 0 20px rgba(255,196,82,0.7); }
+      100% { text-shadow: 0 0 35px rgba(255,196,82,1), 0 0 50px rgba(255,196,82,0.8); }
+    }
+    @keyframes textFadeIn {
+      from { opacity: 0; transform: translateY(20px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    /* === تنويه الصيانة === */
+    #maintenance-notice {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      background: rgba(255, 205, 49, 0.95);
+      color: #0D254F;
+      text-align: center;
+      padding: 12px;
+      font-family: 'Tajawal', sans-serif;
+      font-weight: 600;
+      font-size: 1.1rem;
+      z-index: 10001;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+    #maintenance-notice i {
+      margin-left: 10px;
+    }
+    /* === باقي الأنماط === */
+    :root {
+      --primary: #0D254F;
+      --secondary: #FFC452;
+      --light: #f8fafc;
+      --dark: #0f172a;
+      --gray: #64748b;
+    }
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+    body {
+      font-family: 'Tajawal', sans-serif;
+      background-color: #fff;
+      color: var(--dark);
+      line-height: 1.6;
+      overflow-x: hidden;
+      padding-top: 56px; /* تعديل لتجنب التداخل مع شريط التنويه */
+    }
+    .navbar {
+      background: white;
+      box-shadow: 0 2px 15px rgba(13, 37, 79, 0.15);
+      position: fixed;
+      width: 100%;
+      top: 0;
+      z-index: 1000;
+      padding: 1rem 5%;
+      transition: all 0.3s ease;
+    }
+    .navbar.scrolled {
+      padding: 0.7rem 5%;
+      box-shadow: 0 2px 10px rgba(13, 37, 79, 0.2);
+    }
+    body.has-maintenance .navbar {
+      top: 56px; /* 40px تقريبًا للتنويه + padding */
+    }
+    .navbar-inner {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      max-width: 1200px;
+      margin: 0 auto;
+    }
+    .brand {
+      font-size: 1.8rem;
+      font-weight: 700;
+      color: var(--primary);
+      text-decoration: none;
+      display: flex;
+      align-items: center;
+    }
+    .brand i {
+      margin-left: 8px;
+      color: var(--secondary);
+    }
+    .nav {
+      display: flex;
+      list-style: none;
+    }
+    .nav li {
+      margin: 0 0.75rem;
+    }
+    .nav a {
+      text-decoration: none;
+      color: var(--dark);
+      font-weight: 600;
+      font-size: 1rem;
+      transition: color 0.3s;
+      padding: 0.5rem 0;
+      position: relative;
+    }
+    .nav a::after {
+      content: '';
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      width: 0;
+      height: 2px;
+      background: var(--secondary);
+      transition: width 0.3s;
+    }
+    .nav a:hover,
+    .nav .active a {
+      color: var(--primary);
+    }
+    .nav a:hover::after,
+    .nav .active a::after {
+      width: 100%;
+    }
+    section {
+      padding: 7rem 5%;
+      scroll-margin-top: 136px; /* +56px للتنويه */
+    }
+    .primary-section {
+      background: #f9fbfd;
+    }
+    .secondary-section {
+      background: white;
+    }
+    .title {
+      text-align: center;
+      margin-bottom: 4rem;
+      max-width: 800px;
+      margin-left: auto;
+      margin-right: auto;
+    }
+    .title h1 {
+      font-size: 2.8rem;
+      margin-bottom: 1.2rem;
+      color: var(--primary);
+      position: relative;
+      display: inline-block;
+    }
+    .title h1::after {
+      content: '';
+      position: absolute;
+      bottom: -10px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 60px;
+      height: 4px;
+      background: var(--secondary);
+      border-radius: 2px;
+    }
+    .title p {
+      color: var(--gray);
+      font-size: 1.1rem;
+      line-height: 1.8;
+    }
+    /* Hero Section */
+    .hero {
+      height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: linear-gradient(135deg, rgba(13,37,79,0.9) 0%, rgba(255,196,82,0.2) 100%), url('https://placehold.co/1920x1080/0D254F/FFC452?text=Media+College') no-repeat center center/cover;
+      color: white;
+      text-align: center;
+      padding-top: 80px;
+      position: relative;
+      overflow: hidden;
+    }
+    .hero::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: radial-gradient(circle at center, transparent 0%, rgba(13,37,79,0.7) 100%);
+      z-index: -1;
+    }
+    .hero-content {
+      max-width: 800px;
+      padding: 0 1.5rem;
+      animation: fadeInUp 1s ease;
+    }
+    .hero h1 {
+      font-size: 3.5rem;
+      margin-bottom: 1.5rem;
+      font-weight: 700;
+      line-height: 1.2;
+    }
+    .hero p {
+      font-size: 1.3rem;
+      margin-bottom: 2.5rem;
+      opacity: 0.95;
+    }
+    .hero-btns {
+      display: flex;
+      justify-content: center;
+      gap: 1.2rem;
+    }
+    .btn {
+      display: inline-block;
+      padding: 0.9rem 2.2rem;
+      border-radius: 50px;
+      text-decoration: none;
+      font-weight: 600;
+      font-size: 1.1rem;
+      transition: all 0.3s ease;
+      text-align: center;
+    }
+    .btn-primary {
+      background: var(--secondary);
+      color: var(--primary);
+    }
+    .btn-primary:hover {
+      background: #e6b046;
+      transform: translateY(-3px);
+      box-shadow: 0 6px 20px rgba(13,37,79,0.3);
+    }
+    .btn-outline {
+      background: transparent;
+      color: white;
+      border: 2px solid white;
+    }
+    .btn-outline:hover {
+      background: white;
+      color: var(--primary);
+      transform: translateY(-3px);
+      box-shadow: 0 6px 20px rgba(255,255,255,0.3);
+    }
+    /* News Section */
+    .news-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+      gap: 2.5rem;
+      margin-top: 2rem;
+    }
+    .news-card {
+      background: white;
+      border-radius: 16px;
+      overflow: hidden;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.08);
+      transition: transform 0.3s, box-shadow 0.3s;
+    }
+    .news-card:hover {
+      transform: translateY(-10px);
+      box-shadow: 0 15px 40px rgba(0,0,0,0.15);
+    }
+    .news-img {
+      width: 100%;
+      height: 200px;
+      object-fit: cover;
+    }
+    .news-content {
+      padding: 1.8rem;
+    }
+    .news-date {
+      display: inline-block;
+      background: var(--secondary);
+      color: var(--primary);
+      padding: 0.3rem 0.8rem;
+      border-radius: 20px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      margin-bottom: 1rem;
+    }
+    .news-card h3 {
+      font-size: 1.4rem;
+      margin-bottom: 1rem;
+      color: var(--primary);
+      line-height: 1.4;
+    }
+    .news-card p {
+      color: var(--gray);
+      line-height: 1.7;
+      margin-bottom: 1.2rem;
+    }
+    /* Workshops Section */
+    .workshops-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+      gap: 2.5rem;
+      margin-top: 2rem;
+    }
+    .workshop-card {
+      background: white;
+      border-radius: 16px;
+      overflow: hidden;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.08);
+      transition: transform 0.3s, box-shadow 0.3s;
+    }
+    .workshop-card:hover {
+      transform: translateY(-10px);
+      box-shadow: 0 15px 40px rgba(0,0,0,0.15);
+    }
+    .workshop-img {
+      width: 100%;
+      height: 200px;
+      object-fit: cover;
+    }
+    .workshop-content {
+      padding: 1.8rem;
+    }
+    .workshop-date {
+      display: inline-block;
+      background: var(--secondary);
+      color: var(--primary);
+      padding: 0.3rem 0.8rem;
+      border-radius: 20px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      margin-bottom: 1rem;
+    }
+    .workshop-card h3 {
+      font-size: 1.4rem;
+      margin-bottom: 1rem;
+      color: var(--primary);
+      line-height: 1.4;
+    }
+    .workshop-card p {
+      color: var(--gray);
+      line-height: 1.7;
+      margin-bottom: 1.2rem;
+    }
+    .workshop-speaker {
+      display: flex;
+      align-items: center;
+      gap: 0.8rem;
+    }
+    .speaker-avatar {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      background: var(--secondary);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--primary);
+      font-weight: bold;
+      font-size: 0.9rem;
+    }
+    .speaker-info span {
+      display: block;
+      font-size: 0.85rem;
+    }
+    .speaker-info .name {
+      font-weight: 600;
+      color: var(--dark);
+    }
+    .speaker-info .role {
+      color: var(--gray);
+    }
+    /* Portfolio */
+    .portfolio-filters {
+      display: flex;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 1rem;
+      margin-bottom: 2.5rem;
+    }
+    .filter-btn {
+      padding: 0.5rem 1.5rem;
+      background: white;
+      border: 1px solid #ddd;
+      border-radius: 30px;
+      cursor: pointer;
+      font-weight: 600;
+      color: var(--dark);
+      transition: all 0.3s;
+    }
+    .filter-btn.active,
+    .filter-btn:hover {
+      background: var(--secondary);
+      color: var(--primary);
+      border-color: var(--secondary);
+    }
+    .portfolio-items {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+      gap: 2rem;
+    }
+    .portfolio-item {
+      border-radius: 12px;
+      overflow: hidden;
+      position: relative;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+      cursor: pointer;
+      transition: transform 0.3s ease;
+    }
+    .portfolio-item:hover {
+      transform: translateY(-5px);
+    }
+    .portfolio-img {
+      width: 100%;
+      height: 250px;
+      object-fit: cover;
+      transition: transform 0.5s;
+    }
+    .portfolio-overlay {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(13, 37, 79, 0.9);
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      opacity: 0;
+      transition: opacity 0.3s;
+      padding: 2rem;
+      color: white;
+      text-align: center;
+    }
+    .portfolio-item:hover .portfolio-img {
+      transform: scale(1.1);
+    }
+    .portfolio-item:hover .portfolio-overlay {
+      opacity: 1;
+    }
+    .portfolio-overlay h3 {
+      font-size: 1.5rem;
+      margin-bottom: 0.8rem;
+      color: white;
+    }
+    .portfolio-overlay p {
+      color: rgba(255,255,255,0.9);
+    }
+    /* Modal */
+    .modal {
+      display: none;
+      position: fixed;
+      z-index: 9999;
+      left: 0;
+      top: 0;
+      width: 100%;
+      height: 100%;
+      background-color: rgba(0,0,0,0.9);
+      overflow: auto;
+    }
+    .modal-content {
+      background-color: white;
+      margin: 5% auto;
+      padding: 2rem;
+      border-radius: 16px;
+      max-width: 800px;
+      position: relative;
+      animation: modalOpen 0.4s;
+    }
+    @keyframes modalOpen {
+      from {opacity: 0; transform: translateY(-50px);}
+      to {opacity: 1; transform: translateY(0);}
+    }
+    .close-modal {
+      position: absolute;
+      top: 15px;
+      right: 20px;
+      color: var(--dark);
+      font-size: 28px;
+      font-weight: bold;
+      cursor: pointer;
+      transition: color 0.3s;
+    }
+    .close-modal:hover {
+      color: var(--secondary);
+    }
+    .modal-img {
+      width: 100%;
+      height: 300px;
+      object-fit: cover;
+      border-radius: 12px;
+      margin-bottom: 1.5rem;
+    }
+    .modal h2 {
+      color: var(--primary);
+      margin-bottom: 1rem;
+      font-size: 1.8rem;
+    }
+    .modal p {
+      color: var(--gray);
+      line-height: 1.8;
+      margin-bottom: 1rem;
+    }
+    .modal-date {
+      display: inline-block;
+      background: var(--secondary);
+      color: var(--primary);
+      padding: 0.3rem 0.8rem;
+      border-radius: 20px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      margin-bottom: 1rem;
+    }
+    /* About - Activities Section */
+    .activities-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 2rem;
+      margin-top: 2rem;
+    }
+    .activity-card {
+      background: white;
+      padding: 2rem;
+      border-radius: 16px;
+      text-align: center;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.08);
+      transition: transform 0.3s;
+      cursor: pointer;
+    }
+    .activity-card:hover {
+      transform: translateY(-5px);
+    }
+    .activity-icon {
+      width: 70px;
+      height: 70px;
+      background: rgba(13, 37, 79, 0.1);
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin: 0 auto 1.5rem;
+      color: var(--primary);
+      font-size: 1.8rem;
+    }
+    .activity-card h3 {
+      font-size: 1.4rem;
+      margin-bottom: 1rem;
+      color: var(--primary);
+    }
+    .activity-card p {
+      color: var(--gray);
+      line-height: 1.7;
+    }
+    /* Testimonials (Now: معلومات القسم) - قسم ثابت */
+    #testimonials {
+      position: relative;
+      overflow: hidden;
+    }
+    .stats-container {
+      display: flex;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 2rem;
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 0 1rem;
+    }
+    .stat-card {
+      background: white;
+      border-radius: 20px;
+      padding: 2.5rem 2rem;
+      text-align: center;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.08);
+      width: 280px;
+      transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+      position: relative;
+      overflow: hidden;
+      border: 1px solid rgba(13, 37, 79, 0.05);
+    }
+    .stat-card::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 4px;
+      background: var(--secondary);
+      transform: scaleX(0);
+      transform-origin: right;
+      transition: transform 0.6s ease;
+    }
+    .stat-card:hover {
+      transform: translateY(-10px) scale(1.03);
+      box-shadow: 0 15px 40px rgba(0,0,0,0.15);
+    }
+    .stat-card:hover::before {
+      transform: scaleX(1);
+      transform-origin: left;
+    }
+    .stat-icon {
+      font-size: 2.8rem;
+      color: var(--secondary);
+      margin-bottom: 1.5rem;
+      display: block;
+      transition: transform 0.3s ease;
+    }
+    .stat-card:hover .stat-icon {
+      transform: rotate(10deg) scale(1.1);
+    }
+    .stat-title {
+      font-size: 1.5rem;
+      color: var(--primary);
+      margin-bottom: 1.2rem;
+      font-weight: 700;
+    }
+    .stat-number {
+      font-size: 2.8rem;
+      font-weight: 800;
+      color: var(--primary);
+      margin: 1rem 0;
+      line-height: 1;
+    }
+    .stat-text {
+      color: var(--gray);
+      line-height: 1.7;
+    }
+    .stat-list {
+      list-style: none;
+      padding: 0;
+      margin: 1.5rem 0;
+      text-align: right;
+    }
+    .stat-list li {
+      margin: 0.8rem 0;
+      font-size: 1.2rem;
+      color: var(--primary);
+      font-weight: 600;
+      position: relative;
+      padding-right: 1.5rem;
+    }
+    .stat-list li::before {
+      content: "•";
+      color: var(--secondary);
+      font-size: 1.8rem;
+      position: absolute;
+      right: 0;
+      top: -3px;
+    }
+    /* عميد الكلية */
+    .dean-card {
+      background: white;
+      border-radius: 20px;
+      padding: 2rem;
+      text-align: center;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.08);
+      width: 280px;
+      transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+      position: relative;
+      overflow: hidden;
+      border: 1px solid rgba(13, 37, 79, 0.05);
+    }
+    .dean-card::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 4px;
+      background: var(--secondary);
+      transform: scaleX(0);
+      transform-origin: right;
+      transition: transform 0.6s ease;
+    }
+    .dean-card:hover {
+      transform: translateY(-10px) scale(1.03);
+      box-shadow: 0 15px 40px rgba(0,0,0,0.15);
+    }
+    .dean-card:hover::before {
+      transform: scaleX(1);
+      transform-origin: left;
+    }
+    .dean-img {
+      width: 120px;
+      height: 120px;
+      border-radius: 50%;
+      object-fit: cover;
+      margin-bottom: 1.5rem;
+      border: 3px solid var(--secondary);
+      box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+    }
+    .dean-name {
+      font-size: 1.4rem;
+      color: var(--primary);
+      font-weight: 700;
+      margin-bottom: 0.5rem;
+    }
+    .dean-title {
+      color: var(--gray);
+      font-size: 1.1rem;
+      margin-bottom: 1rem;
+    }
+    /* Pricing */
+    .pricing-plans {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 2rem;
+      margin-top: 2rem;
+    }
+    .pricing-card {
+      background: white;
+      border-radius: 16px;
+      padding: 2.5rem 2rem;
+      text-align: center;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.08);
+      position: relative;
+      overflow: hidden;
+      transition: transform 0.3s;
+    }
+    .pricing-card.popular {
+      transform: scale(1.05);
+      border: 2px solid var(--secondary);
+      z-index: 10;
+    }
+    .popular-tag {
+      position: absolute;
+      top: 20px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: var(--secondary);
+      color: var(--primary);
+      padding: 0.3rem 1.2rem;
+      border-radius: 20px;
+      font-size: 0.85rem;
+      font-weight: 600;
+    }
+    .pricing-header h3 {
+      font-size: 1.6rem;
+      margin-bottom: 1rem;
+      color: var(--primary);
+    }
+    .pricing-price {
+      font-size: 2.5rem;
+      font-weight: 700;
+      color: var(--secondary);
+      margin-bottom: 1.5rem;
+    }
+    .pricing-price span {
+      font-size: 1rem;
+      color: var(--gray);
+    }
+    .pricing-features {
+      list-style: none;
+      margin-bottom: 2rem;
+    }
+    .pricing-features li {
+      padding: 0.6rem 0;
+      color: var(--gray);
+    }
+    .pricing-card.popular .btn {
+      background: var(--secondary);
+      color: var(--primary);
+    }
+    /* Footer */
+    .footer {
+      background: var(--primary);
+      color: white;
+      padding: 4rem 5% 2rem;
+    }
+    .footer-content {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+      gap: 2.5rem;
+      margin-bottom: 3rem;
+    }
+    .footer-col h4 {
+      font-size: 1.4rem;
+      margin-bottom: 1.5rem;
+      position: relative;
+      padding-bottom: 0.8rem;
+    }
+    .footer-col h4::after {
+      content: '';
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      width: 40px;
+      height: 3px;
+      background: var(--secondary);
+    }
+    .footer-col p {
+      color: #cbd5e1;
+      margin-bottom: 1.2rem;
+      line-height: 1.7;
+    }
+    .social-links {
+      display: flex;
+      gap: 1rem;
+    }
+    .social-links a {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 40px;
+      height: 40px;
+      background: rgba(255,255,255,0.1);
+      border-radius: 50%;
+      color: white;
+      transition: background 0.3s;
+    }
+    .social-links a:hover {
+      background: var(--secondary);
+      color: var(--primary);
+    }
+    .footer-links {
+      list-style: none;
+    }
+    .footer-links li {
+      margin-bottom: 0.8rem;
+    }
+    .footer-links a {
+      color: #cbd5e1;
+      text-decoration: none;
+      transition: color 0.3s;
+    }
+    .footer-links a:hover {
+      color: var(--secondary);
+    }
+    .copyright {
+      text-align: center;
+      padding-top: 2rem;
+      border-top: 1px solid rgba(255,255,255,0.1);
+      color: #94a3b8;
+      font-size: 0.95rem;
+    }
+    /* Scroll to top */
+    .scrollup {
+      position: fixed;
+      bottom: 25px;
+      left: 25px;
+      background: var(--secondary);
+      color: var(--primary);
+      width: 50px;
+      height: 50px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-decoration: none;
+      box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+      z-index: 999;
+      opacity: 0;
+      visibility: hidden;
+      transition: all 0.3s;
+    }
+    .scrollup.show {
+      opacity: 1;
+      visibility: visible;
+    }
+    /* Animations */
+    @keyframes fadeInUp {
+      from {
+        opacity: 0;
+        transform: translateY(30px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+    .animate-on-scroll {
+      opacity: 0;
+      transform: translateY(30px);
+      transition: opacity 0.6s ease, transform 0.6s ease;
+    }
+    .animate-on-scroll.appear {
+      opacity: 1;
+      transform: translateY(0);
+    }
+    /* Responsive */
+    @media (max-width: 992px) {
+      .hero h1 {
+        font-size: 2.8rem;
+      }
+      .pricing-card.popular {
+        transform: scale(1);
+      }
+      .modal-content {
+        margin: 10% auto;
+        padding: 1.5rem;
+      }
+    }
+    @media (max-width: 768px) {
+      .nav {
+        display: none;
+      }
+      section {
+        padding: 5rem 5%;
+        scroll-margin-top: 136px;
+      }
+      .hero {
+        height: auto;
+        padding: 100px 0 60px;
+      }
+      .hero h1 {
+        font-size: 2.3rem;
+      }
+      .hero p {
+        font-size: 1.1rem;
+      }
+      .hero-btns {
+        flex-direction: column;
+        align-items: center;
+        gap: 1rem;
+      }
+      .title h1 {
+        font-size: 2.2rem;
+      }
+      .news-grid,
+      .workshops-grid,
+      .portfolio-items,
+      .activities-grid {
+        grid-template-columns: 1fr;
+      }
+      .modal-img {
+        height: 200px;
+      }
+      .loading-text {
+        font-size: 2.2rem;
+      }
+      .loading-icon {
+        font-size: 4rem;
+      }
+      .stat-card,
+      .dean-card {
+        width: 100%;
+      }
+      body.has-maintenance section {
+        scroll-margin-top: 136px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- تنويه الصيانة -->
+  <div id="maintenance-notice">
+    <i class="fas fa-exclamation-triangle"></i>
+    مرحبًا بكم! نود إعلامكم بأن الموقع قيد التطوير. نعتذر عن أي أخطاء قد تحدث.
+  </div>
+  <!-- شاشة التحميل (بدون شريط تقدم) -->
+  <div id="loading-screen">
+    <div class="stars" id="stars-container"></div>
+    <div class="loading-icon">
+      <i class="fas fa-microphone"></i>
+    </div>
+    <div class="loading-text">طلبة كلية الإعلام</div>
+    <div class="loading-subtext">صنّاع المحتوى الإعلامي للغد</div>
+  </div>
+  <!-- Navigation -->
+  <nav class="navbar" id="navbar">
+    <div class="navbar-inner">
+      <a href="#hero" class="brand">
+        <i class="fas fa-microphone"></i>
+        طلبة كلية الإعلام
+      </a>
+      <ul class="nav" id="top-navigation">
+        <li class="active"><a href="#hero">الرئيسية</a></li>
+        <li><a href="ي.html">الأخبار والأحداث</a></li>
+        <li><a href="#workshops">الورش</a></li>
+        <li><a href="#portfolio">الندوات</a></li>
+        <li><a href="#about">الأنشطة الطلابية</a></li>
+        <li><a href="#testimonials">معلومات القسم</a></li>
+        <li><a href="#pricing">الباقات</a></li>
+      </ul>
+    </div>
+  </nav>
+  <!-- Hero Section -->
+  <section id="hero" class="hero">
+    <div class="hero-content">
+      <h1>صنّاع المحتوى الإعلامي للغد</h1>
+      <p>نُعدّ جيلًا إعلاميًا واعيًا قادرًا على صناعة المحتوى الراقي ومواكبة التطورات التكنولوجية في عالم الإعلام والاتصال.</p>
+      <div class="hero-btns">
+        <a href="#workshops" class="btn btn-primary">اكتشف الورش</a>
+        <a href="#portfolio" class="btn btn-outline">الندوات والفعاليات العلمية</a>
+      </div>
+    </div>
+  </section>
+  <!-- News Section -->
+  <section id="news" class="secondary-section">
+    <div class="title animate-on-scroll">
+      <h1>الأخبار والأحداث</h1>
+      <p>أحدث الأخبار والفعاليات التي تشهدها كلية الإعلام.</p>
+    </div>
+    <div class="news-grid">
+      <div class="news-card animate-on-scroll">
+        <img src="https://placehold.co/600x400/0D254F/FFC452?text=مؤتمر+الإعلام" alt="مؤتمر الإعلام" class="news-img">
+        <div class="news-content">
+          <div class="news-date">2025/05/10</div>
+          <h3>كلية الإعلام تستضيف مؤتمرًا دوليًا حول الإعلام الرقمي</h3>
+          <p>بمشاركة نخبة من الخبراء الأكاديميين والإعلاميين من مختلف أنحاء العالم.</p>
+        </div>
+      </div>
+      <div class="news-card animate-on-scroll">
+        <img src="https://placehold.co/600x400/0D254F/FFC452?text=ندوة+إعلامية" alt="ندوة إعلامية" class="news-img">
+        <div class="news-content">
+          <div class="news-date">2025/04/28</div>
+          <h3>ندوة حول أخلاقيات المهنة في العصر الرقمي</h3>
+          <p>ناقشت الندوة التحديات الأخلاقية التي تواجه الإعلاميين في ظل الثورة الرقمية.</p>
+        </div>
+      </div>
+      <div class="news-card animate-on-scroll">
+        <img src="https://placehold.co/600x400/0D254F/FFC452?text=ورشة+عمل" alt="ورشة عمل" class="news-img">
+        <div class="news-content">
+          <div class="news-date">2025/04/15</div>
+          <h3>ورشة عمل حول تحليل البيانات الإعلامية</h3>
+          <p>ورشة تدريبية لطلبة الكلية لتعلم كيفية تحليل البيانات واستخدامها في صناعة المحتوى.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+  <!-- Workshops Section -->
+  <section id="workshops" class="secondary-section">
+    <div class="title animate-on-scroll">
+      <h1>الورش العلمية</h1>
+      <p>ورش عمل علمية متخصصة تُنظمها كلية الإعلام لمواكبة أحدث التطورات في مجال الاتصال الرقمي ووسائل الإعلام.</p>
+    </div>
+    <div class="workshops-grid">
+      <div class="workshop-card animate-on-scroll">
+        <img src="https://placehold.co/600x400/0D254F/FFC452?text=ورشة+الخوارزميات" alt="ورشة الخوارزميات" class="workshop-img">
+        <div class="workshop-content">
+          <div class="workshop-date">الاثنين 17 مارس 2025</div>
+          <h3>الخوارزميات في مواقع التواصل الاجتماعي وتشكيل الهوية الرقمية الافتراضية</h3>
+          <p>ورشة علمية حول كيفية تشكيل الهوية الرقمية للمستخدم عبر البيانات وتحليل السلوك، وتعزيز المواقف القائمة وتقديم محتوى يتماشى مع اهتمامات الأفراد.</p>
+          <div class="workshop-speaker">
+            <div class="speaker-avatar">و.ش</div>
+            <div class="speaker-info">
+              <span class="name">ولاء شاكر محمود</span>
+              <span class="role">مُحاضر – قسم الإعلام الرقمي</span>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="workshop-card animate-on-scroll">
+        <img src="https://placehold.co/600x400/0D254F/FFC452?text=مكافحة+المخدرات" alt="تحليل البيانات" class="workshop-img">
+        <div class="workshop-content">
+          <div class="workshop-date">2024/10/28</div>
+          <h3>مكافحة ترويج المخدرات عبر مواقع التواصل الاجتماعي</h3>
+          <p>ورشة علمية حول آليات ترويج المخدرات عبر منصات التواصل الاجتماعي وسبل مكافحتها، قدمها المدرّسان م.م غيث موسى عمران وم.م أحمد أياد مهدي.</p>
+          <div class="workshop-speaker">
+            <div class="speaker-avatar">غ.م</div>
+            <div class="speaker-info">
+              <span class="name">م.م غيث موسى عمران</span>
+              <span class="role">محاضر – قسم الإعلام الرقمي</span>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="workshop-card animate-on-scroll">
+        <img src="https://placehold.co/600x400/0D254F/FFC452?text=ورشة+تدريبية" alt="أخلاقيات الإعلام" class="workshop-img">
+        <div class="workshop-content">
+          <div class="workshop-date">2025/04/19</div>
+          <h3>ورشة تدريبية مبتكرة لتعزيز المهارات العملية لطلبة</h3>
+          <p>ورشة تدريبية ميدانية بالتعاون مع قناة القرآن الكريم ضمن مجموعة قنوات كربلاء الفضائية، لتنمية المهارات العملية لطلبة قسم الإعلام الرقمي، شارك فيها طلاب المرحلتين الأولى والثانية.</p>
+          <div class="workshop-speaker">
+            <div class="speaker-avatar">ح.أ</div>
+            <div class="speaker-info">
+              <span class="name">الدكتور حازم أبو صخر</span>
+              <span class="role">محاضر – قسم الإعلام الرقمي</span>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="workshop-card animate-on-scroll">
+        <img src="https://placehold.co/600x400/0D254F/FFC452?text=زيارة+قناة" alt="الذكاء الاصطناعي" class="workshop-img">
+        <div class="workshop-content">
+          <div class="workshop-date">2025/04/14</div>
+          <h3>زيارة علمية إلى قناة كربلاء الفضائية</h3>
+          <p>زيارة تدريبية لطلبة كلية الإعلام إلى قناة العراقية الفضائية، بإشراف الدكتور أمجد الربيعي والاستاذ ولاء الصفار، للاطلاع على سير العمل الإعلامي المهني.</p>
+          <div class="workshop-speaker">
+            <div class="speaker-avatar">أ.ر</div>
+            <div class="speaker-info">
+              <span class="name">الاستاذ حازم فاضل (ابو صخر) </span>
+              <span class="role">محاضر – قسم الإعلام الرقمي</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+  <!-- Portfolio -->
+  <section id="portfolio" class="primary-section">
+    <div class="title animate-on-scroll">
+      <h1>الندوات والفعاليات العلمية</h1>
+      <p>مجموعة من الورش والفعاليات العلمية التي نظّمتها كلية الإعلام بالتعاون مع مؤسسات إعلامية مرموقة.</p>
+    </div>
+    <div class="portfolio-filters">
+      <button class="filter-btn active" data-filter="all">الكل</button>
+      <button class="filter-btn" data-filter="workshop">ورش عمل</button>
+      <button class="filter-btn" data-filter="visit">زيارات ميدانية</button>
+      <button class="filter-btn" data-filter="lecture">ندوات</button>
+    </div>
+    <div class="portfolio-items">
+      <div class="portfolio-item" data-modal="1" data-category="lecture">
+        <img src="https://placehold.co/600x400/0D254F/FFC452?text=ندوة+توعوية" alt="ندوة توعوية" class="portfolio-img">
+        <div class="portfolio-overlay">
+          <h3>كلية الاعلام تقيم ندوة توعوية حول توظيف الإعلام في الحد من ظواهر العنف والتحرش والابتزاز</h3>
+        </div>
+      </div>
+      <div class="portfolio-item" data-modal="2" data-category="lecture">
+        <img src="https://placehold.co/600x400/0D254F/FFC452?text=الذكاء+الاصطناعي" alt="ندوة الذكاء الاصطناعي" class="portfolio-img">
+        <div class="portfolio-overlay">
+          <h3>اقامت كلية الاعلام ندوة علمية بعنوان (مظاهر الانحياز في الذكاء الاصطناعي Gbt)</h3>
+        </div>
+      </div>
+      <div class="portfolio-item" data-modal="3" data-category="workshop">
+        <img src="https://placehold.co/600x400/0D254F/FFC452?text=الطفل+والاعلان" alt="ندوة الطفل والاعلان" class="portfolio-img">
+        <div class="portfolio-overlay">
+          <h3>نظمت كليه الاعلام الرقمي ندوه علميه بعنوان (الطفل والاعلان التلفزيوني)</h3>
+        </div>
+      </div>
+      <div class="portfolio-item" data-modal="4" data-category="visit">
+        <img src="https://placehold.co/600x400/0D254F/FFC452?text=محو+الامية" alt="ندوة محو الامية" class="portfolio-img">
+        <div class="portfolio-overlay">
+          <h3>كلية الاعلام تقيم ندوة عن دور الاعلام في رفع الوعي بأهمية محو الامية في المجتمعات النائية</h3>
+        </div>
+      </div>
+    </div>
+  </section>
+  <!-- Portfolio Modals (1-4) -->
+  <div id="modal-1" class="modal">
+    <div class="modal-content">
+      <span class="close-modal" data-modal="1">&times;</span>
+      <img src="https://placehold.co/800x500/0D254F/FFC452?text=ندوة+توعوية" alt="ندوة توعوية" class="modal-img">
+      <div class="modal-date">2024/11/15</div>
+      <h2>كلية الاعلام تقيم ندوة توعوية حول توظيف الإعلام في الحد من ظواهر العنف والتحرش والابتزاز</h2>
+      <p>نظمت كلية الإعلام في جامعة وارث الأنبياء (عليه السلام) ندوة توعوية متخصصة بعنوان "توظيف الإعلام في الحد من ظواهر العنف والتحرش والابتزاز"، بمشاركة نخبة من الأكاديميين والإعلاميين المختصين.</p>
+      <p>هدفت الندوة إلى تسليط الضوء على الدور الحيوي الذي يمكن أن يلعبه الإعلام في مواجهة هذه الظواهر السلبية، وتعزيز ثقافة الوعي والحماية في المجتمع.</p>
+      <p>قدم الندوة الدكتور أمجد الربيعي، خبير الإعلام الرقمي، بحضور عدد كبير من طلبة الكلية وأعضاء الهيئة التدريسية.</p>
+    </div>
+  </div>
+  <div id="modal-2" class="modal">
+    <div class="modal-content">
+      <span class="close-modal" data-modal="2">&times;</span>
+      <img src="https://placehold.co/800x500/0D254F/FFC452?text=الذكاء+الاصطناعي" alt="ندوة الذكاء الاصطناعي" class="modal-img">
+      <div class="modal-date">2025/04/22</div>
+      <h2>اقامت كلية الاعلام ندوة علمية بعنوان (مظاهر الانحياز في الذكاء الاصطناعي Gbt)</h2>
+      <p>اقامت كلية الاعلام ندوة علمية بعنوان (مظاهر الانحياز في الذكاء الاصطناعي Gbt) ألقاها التدريسي م.م حازم فاضل أبو صخر على القاعة المدرجة في بناية العلا وذلك يوم السبت المصادف الساعة العاشرة صباحاً</p>
+    </div>
+  </div>
+  <div id="modal-3" class="modal">
+    <div class="modal-content">
+      <span class="close-modal" data-modal="3">&times;</span>
+      <img src="https://placehold.co/800x500/0D254F/FFC452?text=الطفل+والاعلان" alt="ندوة الطفل والاعلان" class="modal-img">
+      <div class="modal-date">2025/04/22</div>
+      <h2>نظمت كليه الاعلام الرقمي ندوه علميه بعنوان (الطفل والاعلان التلفزيوني)</h2>
+      <p>نضمت كليه الاعلام ندوه علميه بعنوان (الطفل والاعلان التلفزيوني) قام تقديمها الدكتور عبدالمجيد الخطيب وذلك يوم الثلاثاء ١٨ اذار الساعه التاسعه صباحا</p>
+    </div>
+  </div>
+  <div id="modal-4" class="modal">
+    <div class="modal-content">
+      <span class="close-modal" data-modal="4">&times;</span>
+      <img src="https://placehold.co/800x500/0D254F/FFC452?text=محو+الامية" alt="ندوة محو الامية" class="modal-img">
+      <div class="modal-date">2025/11/19</div>
+      <h2>كلية الاعلام تقيم ندوة عن دور الاعلام في رفع الوعي بأهمية محو الامية في المجتمعات النائية</h2>
+      <p>برعاية السيد رئيس جامعة وارث الأنبياء أ.د  ابراهيم سعيد الحياوي وباشرف السيد عميد كلية الاعلام (أ.م.د محمد جمال الطيف) أقامت شعبة شؤون المرأة لجامعة وارث الأنبياء وبالتعاون مع كلية الإعلام ندوه بعنوان (الإعلام التنموي ورفع الوعي بأهمية محو الأمية في المجتمعات النائية ) ألقاها التدريسي في قسم الإعلام الرقمي (أ.م.د عبد المجيد الخطيب) يوم الأربعاء الموافق (2025/11/19) عند الساعة (8:30) صباحاً في قاعه (106)في بناية العلى
+      تناولت الندوة إمكانيات وسائل الاعلام التقليدية والحديثة في التاثير الكبير على توجهات وأفكار وقناعات السكان بما يخص مواضيع تغير توجهات الجمهور في السعي لتخلص من الامية .</p>
+    </div>
+  </div>
+  <!-- About - Activities Section -->
+  <section id="about" class="secondary-section">
+    <div class="title animate-on-scroll">
+      <h1>الأنشطة الطلابية</h1>
+      <p>نسعى لتنمية مهارات طلبتنا عبر أنشطة متنوعة تثري تجربتهم الأكاديمية وتعزز مشاركتهم المجتمعية.</p>
+    </div>
+    <div class="activities-grid">
+      <div class="activity-card animate-on-scroll" data-modal="5">
+        <div class="activity-icon">
+          <i class="fas fa-tv"></i>
+        </div>
+        <h3>زيارة علمية إلى شبكة الإعلام العراقي</h3>
+        <p>زيارة علمية إلى شبكة الإعلام العراقي للاطلاع على سير العمل الإعلامي المهني.</p>
+      </div>
+      <div class="activity-card animate-on-scroll" data-modal="6">
+        <div class="activity-icon">
+          <i class="fas fa-graduation-cap"></i>
+        </div>
+        <h3>طلبة قسم الإعلام الرقمي (المرحلة الثانية)</h3>
+        <p>يزورون شعبة الإعلام الدولي في العتبة الحسينية لتغطية نشاطاتهم ضمن مشاريعهم الميدانية خارج الجامعة.</p>
+      </div>
+      <div class="activity-card animate-on-scroll" data-modal="7">
+        <div class="activity-icon">
+          <i class="fas fa-futbol"></i>
+        </div>
+        <h3>مشاركة في بطولة جامعة وارث الأنبياء</h3>
+        <p>مشاركة طلبة كلية الإعلام قسم الإعلام الرقمي ببطولة جامعة وارث الأنبياء التي ينظمها قسم النشاطات الطلابية.</p>
+      </div>
+      <div class="activity-card animate-on-scroll" data-modal="8">
+        <div class="activity-icon">
+          <i class="fas fa-hospital"></i>
+        </div>
+        <h3>زيارة إلى مستشفى وارث للأورام</h3>
+        <p>وفد من تدريسي وطلبة المرحلة الأولى قسم الإعلام الرقمي يزور مستشفى وارث للأورام لرفع الدافع المعنوي للمرضى.</p>
+      </div>
+      <div class="activity-card animate-on-scroll" data-modal="9">
+        <div class="activity-icon">
+          <i class="fas fa-book-reader"></i>
+        </div>
+        <h3>دعم برنامج "اقرأ"</h3>
+        <p>دعم برنامج "اقرأ" الذي تبنته الغابة الحسينية المقدسة من قبل طلبة المرحلة الثانية في قسم الإعلام الرقمي.</p>
+      </div>
+    </div>
+  </section>
+  <!-- Activity Modals (5-9) -->
+  <div id="modal-5" class="modal">
+    <div class="modal-content">
+      <span class="close-modal" data-modal="5">&times;</span>
+      <img src="https://placehold.co/800x500/0D254F/FFC452?text=شبكة+الاعلام" alt="شبكة الإعلام العراقي" class="modal-img">
+      <div class="modal-date">2025/04/22</div>
+      <h2>زيارة علمية إلى شبكة الإعلام العراقي</h2>
+      <p>زيارة علمية إلى شبكة الإعلام العراقي للاطلاع على سير العمل الإعلامي المهني.</p>
+    </div>
+  </div>
+  <div id="modal-6" class="modal">
+    <div class="modal-content">
+      <span class="close-modal" data-modal="6">&times;</span>
+      <img src="https://placehold.co/800x500/0D254F/FFC452?text=العتبة+الحسينية" alt="العتبة الحسينية" class="modal-img">
+      <div class="modal-date">2025/04/22</div>
+      <h2>طلبة قسم الإعلام الرقمي (المرحلة الثانية)</h2>
+      <p>طلبة قسم الإعلام الرقمي (المرحلة الثانية) يزورون شعبة الإعلام الدولي في العتبة الحسينية لتغطية نشاطاتهم ضمن مشاريعهم الميدانية خارج الجامعة.</p>
+    </div>
+  </div>
+  <div id="modal-7" class="modal">
+    <div class="modal-content">
+      <span class="close-modal" data-modal="7">&times;</span>
+      <img src="https://placehold.co/800x500/0D254F/FFC452?text=بطولة+الجامعة" alt="بطولة جامعة وارث الأنبياء" class="modal-img">
+      <div class="modal-date">2025/04/19</div>
+      <h2>مشاركة طلبة كلية الإعلام قسم الإعلام الرقمي ببطولة جامعة وارث الأنبياء</h2>
+      <p>مشاركة طلبة كلية الإعلام قسم الإعلام الرقمي ببطولة جامعة وارث الأنبياء الذي ينظمها قسم النشاطات الطلابية.</p>
+    </div>
+  </div>
+  <div id="modal-8" class="modal">
+    <div class="modal-content">
+      <span class="close-modal" data-modal="8">&times;</span>
+      <img src="https://placehold.co/800x500/0D254F/FFC452?text=مستشفى+وارث" alt="مستشفى وارث للأورام" class="modal-img">
+      <div class="modal-date">2025/04/19</div>
+      <h2>زيارة إلى مستشفى وارث للاورام</h2>
+      <p>في اطار الزيارات المتكررة لطلبة كلية الاعلام زار وفد من تدريسي وطلبة المرحلة الاولى قسم الاعلام الرقمي مستشفى وارث للاورام السرطانية وقاموا بالاطلاع وزيارة المرضى الراقدين في المستشفى من اجل رفع الدافع المعنوي للمرضى متمنين لهم الصحة والشفاء العاجل.</p>
+    </div>
+  </div>
+  <div id="modal-9" class="modal">
+    <div class="modal-content">
+      <span class="close-modal" data-modal="9">&times;</span>
+      <img src="https://placehold.co/800x500/0D254F/FFC452?text=اقرأ" alt="برنامج اقرأ" class="modal-img">
+      <div class="modal-date">2025/04/19</div>
+      <h2>دعم برنامج "اقرأ" الذي تبنته الغابة الحسينية المقدسة</h2>
+      <p>دعم برنامج "اقرأ" الذي تبنته الغابة الحسينية المقدسة من قبل طلبة المرحلة الثانية في قسم الإعلام الرقمي.</p>
+    </div>
+  </div>
+<!-- Section: معلومات القسم - في سطر واحد -->
+<section id="testimonials" class="primary-section">
+  <div class="title animate-on-scroll">
+    <h1>معلومات القسم</h1>
+    <p>بيانات عامة عن كلية الإعلام وطلبتنا وأقسامها الأكاديمية.</p>
+  </div>
+  <div class="stats-container" style="display: flex; flex-wrap: wrap; justify-content: center; gap: 2rem; max-width: 1400px; margin: 0 auto; padding: 0 1rem;">
+    <!-- البطاقة 1: عدد الطلبة -->
+    <div class="stat-card animate-on-scroll" style="background: white; border-radius: 20px; padding: 2.5rem 2rem; text-align: center; box-shadow: 0 10px 30px rgba(0,0,0,0.08); width: 240px; transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275); border: 1px solid rgba(13, 37, 79, 0.05);">
+      <i class="fas fa-graduation-cap" style="font-size: 2.8rem; color: #FFC452; margin-bottom: 1.5rem; display: block;"></i>
+      <h3 style="font-size: 1.5rem; color: #0D254F; margin-bottom: 1.2rem; font-weight: 700;">عدد طلبة الكلية</h3>
+      <div style="font-size: 2.8rem; font-weight: 800; color: #0D254F; margin: 1rem 0; line-height: 1;">84</div>
+      <p style="color: #64748b; line-height: 1.7;">طالبًا موزعين على المرحلتين الأولى والثانية.</p>
+    </div>
+    <!-- البطاقة 2: الأقسام -->
+    <div class="stat-card animate-on-scroll" style="background: white; border-radius: 20px; padding: 2.5rem 2rem; text-align: center; box-shadow: 0 10px 30px rgba(0,0,0,0.08); width: 240px; transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275); border: 1px solid rgba(13, 37, 79, 0.05);">
+      <i class="fas fa-building-columns" style="font-size: 2.8rem; color: #FFC452; margin-bottom: 1.5rem; display: block;"></i>
+      <h3 style="font-size: 1.5rem; color: #0D254F; margin-bottom: 1.2rem; font-weight: 700;">أقسام الكلية</h3>
+      <ul style="list-style: none; padding: 0; margin: 1.2rem 0; text-align: right; color: #0D254F; font-weight: 600; font-size: 1.1rem;">
+        <li style="margin: 0.6rem 0;">• الإعلام الرقمي</li>
+        <li style="margin: 0.6rem 0;">• العلاقات العامة</li>
+      </ul>
+      <p style="color: #64748b; line-height: 1.7; font-size: 0.95rem;">كليّة حديثة في جامعة وارث الأنبياء.</p>
+    </div>
+    <!-- البطاقة 3: عدد المراحل -->
+    <div class="stat-card animate-on-scroll" style="background: white; border-radius: 20px; padding: 2.5rem 2rem; text-align: center; box-shadow: 0 10px 30px rgba(0,0,0,0.08); width: 240px; transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275); border: 1px solid rgba(13, 37, 79, 0.05);">
+      <i class="fas fa-layer-group" style="font-size: 2.8rem; color: #FFC452; margin-bottom: 1.5rem; display: block;"></i>
+      <h3 style="font-size: 1.5rem; color: #0D254F; margin-bottom: 1.2rem; font-weight: 700;">المراحل الدراسية</h3>
+      <div style="font-size: 2.8rem; font-weight: 800; color: #0D254F; margin: 1rem 0; line-height: 1;">4</div>
+      <p style="color: #64748b; line-height: 1.7;">سنوية بنظام الساعات المعتمدة.</p>
+    </div>
+    <!-- البطاقة 4: عميد الكلية -->
+    <div class="dean-card animate-on-scroll" style="background: white; border-radius: 20px; padding: 2rem; text-align: center; box-shadow: 0 10px 30px rgba(0,0,0,0.08); width: 240px; transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275); border: 1px solid rgba(13, 37, 79, 0.05);">
+      <img src="images/w.jpg" alt="عميد الكلية" style="width: 100px; height: 100px; border-radius: 50%; object-fit: cover; margin-bottom: 1.2rem; border: 3px solid #FFC452; box-shadow: 0 4px 10px rgba(0,0,0,0.1);">
+      <h3 style="font-size: 1.4rem; color: #0D254F; font-weight: 700; margin-bottom: 0.4rem;">أ.م.د محمد جمال الطيف</h3>
+      <p style="color: #64748b; font-size: 1rem; margin-bottom: 1rem;">عميد كلية الإعلام</p>
+      <p style="color: #64748b; line-height: 1.6; font-size: 0.9rem;">يشرف على تطوير البرامج الأكاديمية والبحثية وتعزيز التعاون مع المؤسسات الإعلامية.</p>
+    </div>
+  </div>
+</section>
+  <!-- Section: مكتبة الوسائط المتعددة -->
+  <section id="pricing" class="secondary-section">
+    <div class="title animate-on-scroll">
+      <h1>مكتبة الوسائط المتعددة</h1>
+      <p>استعرض أبرز الإنتاجات الإعلامية لطلبة كلية الإعلام من أفلام وثائقية، بودكاست، ومشاريع رقمية.</p>
+    </div>
+    <div class="pricing-plans">
+      <!-- البطاقة 1: الإنتاج المرئي -->
+      <div class="pricing-card animate-on-scroll">
+        <div class="pricing-header">
+          <div class="activity-icon" style="width: 80px; height: 80px; margin: 0 auto 1.2rem;">
+            <i class="fas fa-film" style="font-size: 2.5rem; color: var(--primary);"></i>
+          </div>
+          <h3>الإنتاج المرئي</h3>
+        </div>
+        <ul class="pricing-features">
+          <li>أفلام وثائقية قصيرة</li>
+          <li>تغطيات إخبارية ميدانية</li>
+          <li>برامج تلفزيونية تجريبية</li>
+          <li>مقاطع فيديو توعوية</li>
+        </ul>
+        <a href="#news" class="btn btn-outline">تصفح المحتوى</a>
+      </div>
+      <!-- البطاقة 2: البودكاست الإعلامي (الأكثر مشاهدة) -->
+      <div class="pricing-card popular animate-on-scroll">
+        <div class="popular-tag">الأكثر استماعًا</div>
+        <div class="pricing-header">
+          <div class="activity-icon" style="width: 80px; height: 80px; margin: 0 auto 1.2rem;">
+            <i class="fas fa-microphone-alt" style="font-size: 2.5rem; color: var(--primary);"></i>
+          </div>
+          <h3>البودكاست الإعلامي</h3>
+        </div>
+        <ul class="pricing-features">
+          <li>حوارات مع خبراء إعلام</li>
+          <li>تحليلات لظواهر إعلامية</li>
+          <li>مقابلات مع طلبة متميزين</li>
+          <li>ندوات صوتية شهرية</li>
+        </ul>
+        <a href="#news" class="btn btn-primary">استمع الآن</a>
+      </div>
+      <!-- البطاقة 3: التصوير الإعلامي -->
+      <div class="pricing-card animate-on-scroll">
+        <div class="pricing-header">
+          <div class="activity-icon" style="width: 80px; height: 80px; margin: 0 auto 1.2rem;">
+            <i class="fas fa-camera" style="font-size: 2.5rem; color: var(--primary);"></i>
+          </div>
+          <h3>التصوير الإعلامي</h3>
+        </div>
+        <ul class="pricing-features">
+          <li>معرض صور فوتوغرافية</li>
+          <li>حملات توعوية مرئية</li>
+          <li>تصميمات جرافيك إعلامية</li>
+          <li>إنفوغرافيك تفاعلي</li>
+        </ul>
+        <a href="#news" class="btn btn-outline">عرض الصور</a>
+      </div>
+    </div>
+  </section>
+  <!-- Footer -->
+  <footer class="footer">
+    <div class="footer-content">
+      <div class="footer-col">
+        <h4>كلية الإعلام</h4>
+        <p>نُعدّ جيلًا إعلاميًا واعيًا قادرًا على صناعة المحتوى الراقي ومواكبة التطورات التكنولوجية في عالم الإعلام والاتصال.</p>
+        <div class="social-links">
+          <a href="#"><i class="fab fa-twitter"></i></a>
+          <a href="#"><i class="fab fa-facebook-f"></i></a>
+          <a href="#"><i class="fab fa-instagram"></i></a>
+          <a href="#"><i class="fab fa-linkedin-in"></i></a>
+        </div>
+      </div>
+      <div class="footer-col">
+        <h4>روابط سريعة</h4>
+        <ul class="footer-links">
+          <li><a href="#hero">الرئيسية</a></li>
+          <li><a href="ي.html">الأخبار والأحداث</a></li>
+          <li><a href="#workshops">الورش</a></li>
+          <li><a href="#portfolio">الندوات</a></li>
+          <li><a href="#about">الأنشطة الطلابية</a></li>
+          <li><a href="#pricing">الباقات</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h4>التصنيفات</h4>
+        <ul class="footer-links">
+          <li><a href="#">الصحافة</a></li>
+          <li><a href="#">الإنتاج التلفزيوني</a></li>
+          <li><a href="#">الإعلام الرقمي</a></li>
+          <li><a href="#">العلاقات العامة</a></li>
+          <li><a href="#">التصوير الإعلامي</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="copyright">
+      <p>&copy; 2025 طلبة كلية الإعلام – جميع الحقوق محفوظة</p>
+    </div>
+  </footer>
+  <a href="#hero" class="scrollup">
+    <i class="fas fa-arrow-up"></i>
+  </a>
+  <script>
+    // إضافة كلاس لدعم التنويه في الهيكل
+    document.addEventListener('DOMContentLoaded', () => {
+      const notice = document.getElementById('maintenance-notice');
+      if (notice) {
+        document.body.classList.add('has-maintenance');
+      }
+    });
+    // === إنشاء النجوم المتحركة ===
+    document.addEventListener('DOMContentLoaded', () => {
+      const starsContainer = document.getElementById('stars-container');
+      const starCount = 150;
+      for (let i = 0; i < starCount; i++) {
+        const star = document.createElement('div');
+        star.classList.add('star');
+        const size = Math.random() * 3 + 1;
+        const posX = Math.random() * 100;
+        const posY = Math.random() * 100;
+        const opacity = Math.random() * 0.8 + 0.2;
+        const duration = Math.random() * 4 + 2;
+        const delay = Math.random() * 5;
+        star.style.width = `${size}px`;
+        star.style.height = `${size}px`;
+        star.style.left = `${posX}%`;
+        star.style.top = `${posY}%`;
+        star.style.opacity = opacity;
+        star.style.animationDuration = `${duration}s`;
+        star.style.animationDelay = `${delay}s`;
+        star.style.setProperty('--opacity', opacity);
+        star.style.setProperty('--duration', `${duration}s`);
+        starsContainer.appendChild(star);
+      }
+    });
+    // === نظام تحميل الموقع (10 ثوانٍ فقط، بدون شريط تقدم) ===
+    document.addEventListener('DOMContentLoaded', () => {
+      const loadingScreen = document.getElementById('loading-screen');
+      setTimeout(() => {
+        loadingScreen.classList.add('hidden');
+      }, 10000);
+    });
+    // === باقي السكربتات ===
+    document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+      if (!anchor.getAttribute('href').includes('mailto:') && 
+          !anchor.getAttribute('href').includes('tel:')) {
+        anchor.addEventListener('click', function (e) {
+          e.preventDefault();
+          const target = document.querySelector(this.getAttribute('href'));
+          if (target) {
+            const offset = document.body.classList.contains('has-maintenance') ? 136 : 80;
+            window.scrollTo({
+              top: target.offsetTop - offset,
+              behavior: 'smooth'
+            });
+          }
+        });
+      }
+    });
+    window.addEventListener('scroll', () => {
+      const navbar = document.getElementById('navbar');
+      if (window.scrollY > 50) {
+        navbar.classList.add('scrolled');
+      } else {
+        navbar.classList.remove('scrolled');
+      }
+    });
+    window.addEventListener('scroll', () => {
+      const sections = document.querySelectorAll('section');
+      const navLinks = document.querySelectorAll('.nav a');
+      let currentSection = '';
+      sections.forEach(section => {
+        const offset = document.body.classList.contains('has-maintenance') ? 136 : 80;
+        const sectionTop = section.offsetTop - offset;
+        const sectionHeight = section.clientHeight;
+        if (pageYOffset >= sectionTop && pageYOffset < sectionTop + sectionHeight) {
+          currentSection = section.getAttribute('id');
+        }
+      });
+      navLinks.forEach(link => {
+        link.classList.remove('active');
+        if (link.getAttribute('href') === `#${currentSection}`) {
+          link.classList.add('active');
+        }
+      });
+    });
+    const scrollUp = document.querySelector('.scrollup');
+    window.addEventListener('scroll', () => {
+      if (window.pageYOffset > 300) {
+        scrollUp.classList.add('show');
+      } else {
+        scrollUp.classList.remove('show');
+      }
+    });
+    // Modal functionality
+    document.querySelectorAll('[data-modal]').forEach(item => {
+      item.addEventListener('click', () => {
+        const modalId = item.getAttribute('data-modal');
+        document.getElementById(`modal-${modalId}`).style.display = 'block';
+      });
+    });
+    document.querySelectorAll('.close-modal').forEach(closeBtn => {
+      closeBtn.addEventListener('click', () => {
+        const modalId = closeBtn.getAttribute('data-modal');
+        document.getElementById(`modal-${modalId}`).style.display = 'none';
+      });
+    });
+    window.addEventListener('click', (e) => {
+      if (e.target.classList.contains('modal')) {
+        e.target.style.display = 'none';
+      }
+    });
+    // Portfolio Filtering
+    const filterBtns = document.querySelectorAll('.filter-btn');
+    const portfolioItems = document.querySelectorAll('.portfolio-item');
+    filterBtns.forEach(btn => {
+      btn.addEventListener('click', () => {
+        filterBtns.forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        const filter = btn.getAttribute('data-filter');
+        portfolioItems.forEach(item => {
+          if (filter === 'all' || item.getAttribute('data-category') === filter) {
+            item.style.display = 'block';
+          } else {
+            item.style.display = 'none';
+          }
+        });
+      });
+    });
+    // Animation on scroll
+    const animateElements = document.querySelectorAll('.animate-on-scroll');
+    function checkAnimations() {
+      animateElements.forEach(element => {
+        const elementTop = element.getBoundingClientRect().top;
+        const elementVisible = 150;
+        if (elementTop < window.innerHeight - elementVisible) {
+          element.classList.add('appear');
+        }
+      });
+    }
+    window.addEventListener('scroll', checkAnimations);
+    window.addEventListener('load', checkAnimations);
+  </script>
+</body>
+</html>
+
